@@ -1,5 +1,4 @@
 import 'package:hive/hive.dart';
-import 'package:uuid/uuid.dart';
 
 import '../models/models.dart';
 
@@ -10,7 +9,8 @@ class WaterRepository {
   static const String waterEntriesBoxName = 'water_entries';
   static const String dailyGoalBoxName = 'daily_goal';
   static const String _dailyGoalKey = 'current';
-  static const Uuid _uuid = Uuid();
+
+  static int _idCounter = 0;
 
   late final Box<Cup> _cupsBox;
   late final Box<WaterEntry> _waterEntriesBox;
@@ -39,7 +39,7 @@ class WaterRepository {
     String? id,
   }) async {
     final cup = Cup(
-      id: id ?? _uuid.v4(),
+      id: id ?? _newId(),
       name: name,
       volumeMl: volumeMl,
       icon: icon,
@@ -68,7 +68,7 @@ class WaterRepository {
     String? id,
   }) async {
     final entry = WaterEntry(
-      id: id ?? _uuid.v4(),
+      id: id ?? _newId(),
       cupId: cupId,
       volumeMl: volumeMl,
       timestamp: timestamp ?? DateTime.now(),
@@ -124,14 +124,18 @@ class WaterRepository {
 
   Future<void> _seedPresetCups() async {
     final presetCups = <Cup>[
-      Cup(id: _uuid.v4(), name: 'Small Glass', volumeMl: 200, icon: '🥛'),
-      Cup(id: _uuid.v4(), name: 'Regular Glass', volumeMl: 250, icon: '🥤'),
-      Cup(id: _uuid.v4(), name: 'Large Glass', volumeMl: 350, icon: '🍶'),
-      Cup(id: _uuid.v4(), name: 'Bottle', volumeMl: 500, icon: '🍼'),
-      Cup(id: _uuid.v4(), name: 'Sports Bottle', volumeMl: 750, icon: '💧'),
-      Cup(id: _uuid.v4(), name: 'Large Bottle', volumeMl: 1000, icon: '🫙'),
+      Cup(id: _newId(), name: 'Small Glass', volumeMl: 200, icon: '🥛'),
+      Cup(id: _newId(), name: 'Regular Glass', volumeMl: 250, icon: '🥤'),
+      Cup(id: _newId(), name: 'Large Glass', volumeMl: 350, icon: '🍶'),
+      Cup(id: _newId(), name: 'Bottle', volumeMl: 500, icon: '🍼'),
+      Cup(id: _newId(), name: 'Sports Bottle', volumeMl: 750, icon: '💧'),
+      Cup(id: _newId(), name: 'Large Bottle', volumeMl: 1000, icon: '🫙'),
     ];
 
     await _cupsBox.putAll({for (final cup in presetCups) cup.id: cup});
+  }
+
+  static String _newId() {
+    return '${DateTime.now().microsecondsSinceEpoch}_${_idCounter++}';
   }
 }
