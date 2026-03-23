@@ -3,6 +3,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 
 import 'models/models.dart';
+import 'providers/water_provider.dart';
+import 'screens/home_screen.dart';
 import 'theme/theme.dart';
 
 void main() async {
@@ -20,15 +22,16 @@ class WaterTrackerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => ThemeModeNotifier(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeModeNotifier()),
+        ChangeNotifierProvider(create: (_) => WaterProvider()),
+      ],
       child: Consumer<ThemeModeNotifier>(
         builder: (context, themeNotifier, _) => MaterialApp(
           title: 'Water Tracker',
           theme: themeNotifier.currentTheme,
-          home: const Scaffold(
-            body: Center(child: Text('Water Tracker')),
-          ),
+          home: const HomeScreen(),
         ),
       ),
     );
