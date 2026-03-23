@@ -12,23 +12,26 @@ class WaterRepository {
 
   static int _idCounter = 0;
 
-  late final Box<Cup> _cupsBox;
-  late final Box<WaterEntry> _waterEntriesBox;
-  late final Box<DailyGoal> _dailyGoalBox;
+  bool _initialized = false;
+  Box<Cup>? _cupsBox;
+  Box<WaterEntry>? _waterEntriesBox;
+  Box<DailyGoal>? _dailyGoalBox;
 
   Future<void> init() async {
+    if (_initialized) return;
+    _initialized = true;
     _registerAdapters();
 
     _cupsBox = await Hive.openBox<Cup>(cupsBoxName);
     _waterEntriesBox = await Hive.openBox<WaterEntry>(waterEntriesBoxName);
     _dailyGoalBox = await Hive.openBox<DailyGoal>(dailyGoalBoxName);
 
-    if (_cupsBox.isEmpty) {
+    if (_cupsBox!.isEmpty) {
       await _seedPresetCups();
     }
 
-    if (!_dailyGoalBox.containsKey(_dailyGoalKey)) {
-      await _dailyGoalBox.put(_dailyGoalKey, const DailyGoal());
+    if (!_dailyGoalBox!.containsKey(_dailyGoalKey)) {
+      await _dailyGoalBox!.put(_dailyGoalKey, const DailyGoal());
     }
   }
 
@@ -45,20 +48,20 @@ class WaterRepository {
       icon: icon,
     );
 
-    await _cupsBox.put(cup.id, cup);
+    await _cupsBox!.put(cup.id, cup);
     return cup;
   }
 
   List<Cup> getCups() {
-    return _cupsBox.values.toList(growable: false);
+    return _cupsBox!.values.toList(growable: false);
   }
 
   Future<void> updateCup(Cup cup) async {
-    await _cupsBox.put(cup.id, cup);
+    await _cupsBox!.put(cup.id, cup);
   }
 
   Future<void> deleteCup(String cupId) async {
-    await _cupsBox.delete(cupId);
+    await _cupsBox!.delete(cupId);
   }
 
   Future<WaterEntry> addWaterEntry({
@@ -74,12 +77,12 @@ class WaterRepository {
       timestamp: timestamp ?? DateTime.now(),
     );
 
-    await _waterEntriesBox.put(entry.id, entry);
+    await _waterEntriesBox!.put(entry.id, entry);
     return entry;
   }
 
   List<WaterEntry> getWaterEntries() {
-    final entries = _waterEntriesBox.values.toList();
+    final entries = _waterEntriesBox!.values.toList();
     entries.sort((a, b) => a.timestamp.compareTo(b.timestamp));
     return entries;
   }
@@ -96,16 +99,16 @@ class WaterRepository {
   }
 
   Future<void> deleteWaterEntry(String entryId) async {
-    await _waterEntriesBox.delete(entryId);
+    await _waterEntriesBox!.delete(entryId);
   }
 
   DailyGoal getDailyGoal() {
-    return _dailyGoalBox.get(_dailyGoalKey, defaultValue: const DailyGoal()) ??
+    return _dailyGoalBox!.get(_dailyGoalKey, defaultValue: const DailyGoal()) ??
         const DailyGoal();
   }
 
   Future<void> setDailyGoal(int targetMl) async {
-    await _dailyGoalBox.put(_dailyGoalKey, DailyGoal(targetMl: targetMl));
+    await _dailyGoalBox!.put(_dailyGoalKey, DailyGoal(targetMl: targetMl));
   }
 
   void _registerAdapters() {
@@ -132,7 +135,7 @@ class WaterRepository {
       Cup(id: _newId(), name: 'Large Bottle', volumeMl: 1000, icon: '🫙'),
     ];
 
-    await _cupsBox.putAll({for (final cup in presetCups) cup.id: cup});
+    await _cupsBox!.putAll({for (final cup in presetCups) cup.id: cup});
   }
 
   static String _newId() {
