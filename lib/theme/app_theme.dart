@@ -16,7 +16,7 @@ class AppTheme {
           onPrimary: Colors.black,
         ),
         scaffoldBackgroundColor: const Color(0xFF121212),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           color: const Color(0xFF1E1E1E),
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -70,7 +70,7 @@ class AppTheme {
           onPrimary: Colors.black,
         ),
         scaffoldBackgroundColor: const Color(0xFF000000),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           color: const Color(0xFF0A0A0A),
           elevation: 0,
           shape: RoundedRectangleBorder(

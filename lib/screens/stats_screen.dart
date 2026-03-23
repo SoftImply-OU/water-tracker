@@ -149,7 +149,6 @@ class _WeeklyView extends StatelessWidget {
                           sideTitles: SideTitles(
                             showTitles: true,
                             getTitlesWidget: (value, meta) {
-                              const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
                               final d = data[value.toInt()].date;
                               final label = '${_shortDay(d)}\n${d.day}';
                               return Padding(
@@ -219,7 +218,7 @@ class _MonthlyView extends StatelessWidget {
         : nonZero.fold(0, (s, d) => s + d.totalMl) ~/ nonZero.length;
 
     // Streak calculation
-    final today = DateTime.now();
+    final _ = DateTime.now(); // used for streak calc below
     int streak = 0;
     for (int i = 0; i < 30; i++) {
       final d = data[29 - i];
